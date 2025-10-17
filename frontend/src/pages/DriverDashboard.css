@@ -1,0 +1,177 @@
+.driver-dashboard {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.driver-dashboard h1 {
+  margin-bottom: 30px;
+  color: #333;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 20px;
+}
+
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.right-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.status-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.online-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.status-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.status-indicator.online {
+  background: #28a745;
+  box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+}
+
+.status-indicator.offline {
+  background: #dc3545;
+}
+
+.status-text {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.earnings-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.earning-item {
+  text-align: center;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.earning-item h3 {
+  margin: 0 0 5px 0;
+  font-size: 24px;
+  color: #667eea;
+}
+
+.earning-item p {
+  margin: 0;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.ride-request {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ride-details {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.ride-details p {
+  margin: 8px 0;
+  color: #333;
+}
+
+.ride-details strong {
+  color: #667eea;
+}
+
+.surge {
+  color: #dc3545;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.active-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.trip-status {
+  text-align: center;
+}
+
+.status-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.trip-details {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.trip-details p {
+  margin: 8px 0;
+  color: #333;
+}
+
+.trip-details strong {
+  color: #667eea;
+}
+
+.trip-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .right-panel {
+    order: -1;
+  }
+
+  .earnings-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
