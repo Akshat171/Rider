@@ -124,6 +124,9 @@ class MatchingService {
 
     console.log(`🔎 Filtering ${nearbyDrivers.length} nearby drivers...`);
 
+    // Get socketHandler instance to check WebSocket connections
+    const socketHandler = global.socketHandler;
+
     for (const { driverId, distance_km } of nearbyDrivers) {
       // Check driver status from cache
       const statusKey = CacheKeys.DRIVER_STATUS(driverId);
@@ -144,10 +147,18 @@ class MatchingService {
         continue;
       }
 
-      console.log(`    Driver details: tier=${driver.vehicle_tier}, verified=${driver.is_verified}`);
+      console.log(`    Driver details: user_id=${driver.user_id}, tier=${driver.vehicle_tier}, verified=${driver.is_verified}`);
+
+      // ✅ CHECK IF DRIVER IS ACTUALLY CONNECTED VIA WEBSOCKET
+      const isConnected = socketHandler && socketHandler.isUserConnected(driver.user_id);
+      
+      if (!isConnected) {
+        console.log(`    ❌ Skipped - NOT connected via WebSocket (user_id: ${driver.user_id})`);
+        continue;
+      }
 
       if (driver.vehicle_tier === vehicleTier && driver.is_verified) {
-        console.log(`    ✅ Available driver found!`);
+        console.log(`    ✅ Available driver found! (Connected via WebSocket)`);
         availableDrivers.push({
           ...driver,
           distance_km
@@ -204,7 +215,39 @@ class MatchingService {
       vehicle_tier
     );
 
-    const topDrivers = drivers.slice(0, BusinessRules.MAX_DRIVER_OFFERS);
+    // Get socketHandler instance to check WebSocket connections
+    const socketHandler = global.socketHandler;
+
+    if (!socketHandler) {
+      console.error('❌ socketHandler is not available!');
+      return [];
+    }
+
+    console.log(`📡 Checking WebSocket connections for ${drivers.length} drivers...`);
+    const connectedUsers = socketHandler.getConnectedUsers();
+    console.log(`📡 Currently connected users:`, connectedUsers);
+
+    // ✅ Filter only drivers that are connected via WebSocket
+    const connectedDrivers = drivers.filter(driver => {
+      console.log(`  🔍 Checking driver ${driver.id}:`);
+      console.log(`     - user_id: ${driver.user_id}`);
+      console.log(`     - status: ${driver.status}`);
+      
+      const isConnected = socketHandler.isUserConnected(driver.user_id);
+      console.log(`     - WebSocket connected: ${isConnected ? '✅ YES' : '❌ NO'}`);
+      
+      if (!isConnected) {
+        console.log(`⚠️  Skipping driver ${driver.id} (user: ${driver.user_id}) - NOT connected via WebSocket`);
+      } else {
+        console.log(`✅ Driver ${driver.id} is connected and available!`);
+      }
+      
+      return isConnected;
+    });
+
+    console.log(`✅ Found ${connectedDrivers.length} connected drivers out of ${drivers.length} total`);
+
+    const topDrivers = connectedDrivers.slice(0, BusinessRules.MAX_DRIVER_OFFERS);
 
     return topDrivers.map(driver => ({
       ...driver,

@@ -198,6 +198,23 @@ class SocketHandler {
   }
 
   /**
+   * Check if a user is connected via WebSocket
+   * @param {string} userId - User ID to check
+   * @returns {boolean} True if connected
+   */
+  isUserConnected(userId) {
+    return this.userSockets.has(userId);
+  }
+
+  /**
+   * Get all connected user IDs
+   * @returns {Array<string>} Array of connected user IDs
+   */
+  getConnectedUsers() {
+    return Array.from(this.userSockets.keys());
+  }
+
+  /**
    * Offer ride to driver
    * @param {string} userId - User ID (used for WebSocket room)
    * @param {string} driverId - Driver ID (for logging/reference)

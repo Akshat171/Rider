@@ -106,9 +106,25 @@ class RideService {
       });
 
       if (!drivers || drivers.length === 0) {
-        console.log(`No drivers found for ride ${ride.id}`);
-        // Could notify rider about no availability
-        return null;
+        console.log(`❌ No drivers available for ride ${ride.id}`);
+        
+        // Update ride status to indicate no drivers available
+        await rideRepository.updateStatus(ride.id, RideStatus.NO_DRIVERS_AVAILABLE);
+        
+        // Notify rider via WebSocket
+        if (global.socketHandler) {
+          global.socketHandler.io.to(`user:${ride.rider_id}`).emit('ride:no_drivers', {
+            ride_id: ride.id,
+            message: 'No drivers available right now. Please try again in a few minutes.',
+            timestamp: new Date().toISOString()
+          });
+        }
+        
+        return {
+          ride,
+          potential_drivers: 0,
+          message: 'No drivers available at the moment'
+        };
       }
 
       console.log(`Found ${drivers.length} drivers for ride ${ride.id}`);
