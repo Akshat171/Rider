@@ -78,3 +78,17 @@ dump.rdb
 .eslintcache
 .stylelintcache
 
+# Documentation files that may contain sensitive info
+*FIX*.md
+*FIXED*.md
+HOW_TO_*.md
+NO_DRIVERS_*.md
+QUICK_*.md
+COMPLETE_*.md
+DRIVER_*.md
+WEBSOCKET_*.md
+AUTO_*.md
+IDEMPOTENCY_*.md
+FRONTEND_*.md
+SEARCH_*.md
+
