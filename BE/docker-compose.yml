@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database with PostGIS extension
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: ride-hailing-postgres
+    environment:
+      POSTGRES_USER: rideadmin
+      POSTGRES_PASSWORD: ridepass123
+      POSTGRES_DB: ride_hailing
+      POSTGRES_MAX_CONNECTIONS: 200
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: 
+      - "postgres"
+      - "-c"
+      - "max_connections=200"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "effective_cache_size=1GB"
+      - "-c"
+      - "maintenance_work_mem=64MB"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "wal_buffers=16MB"
+      - "-c"
+      - "default_statistics_target=100"
+    networks:
+      - ride-hailing-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rideadmin -d ride_hailing"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for Caching and Real-time Data
+  redis:
+    image: redis:7-alpine
+    container_name: ride-hailing-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+      - ./backend/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks:
+      - ride-hailing-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Redis Commander (Optional - GUI for Redis)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: ride-hailing-redis-commander
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    networks:
+      - ride-hailing-network
+    depends_on:
+      - redis
+
+  # PgAdmin (Optional - GUI for PostgreSQL)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ride-hailing-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ridehailing.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - ride-hailing-network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  ride-hailing-network:
+    driver: bridge
